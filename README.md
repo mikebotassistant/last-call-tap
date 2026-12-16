@@ -52,6 +52,8 @@ python3 -m http.server 8000
 
 In the repo, go to **Settings → Pages**, choose **Deploy from a branch**, then select `main` and `/ (root)`. All paths are relative, so it works from a project URL.
 
+When you change any CSS or JS, bump the `?v=` value on every asset in `index.html` so returning players get the new build.
+
 ## Files
 
 | File | Purpose |
@@ -60,6 +62,7 @@ In the repo, go to **Settings → Pages**, choose **Deploy from a branch**, then
 | `css/style.css` | Layout, HUD, menus, mobile touch rules |
 | `js/game.js` | Game loop, input, scoring, difficulty, screens |
 | `js/art.js` | All canvas drawing: bar, customer, drinks |
+| `js/crowd.js` | Background patrons: idle loops and their reactions to the game |
 | `js/audio.js` | Synthesised WebAudio effects and music |
 | `js/leaderboard.js` | Local top 10 |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |

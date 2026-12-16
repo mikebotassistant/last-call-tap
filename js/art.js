@@ -246,10 +246,13 @@
 
     neon(c, 0, -312);
 
-    // empty tables, far row then near row
-    for (let x = 88; x < R + 60; x += 120) { table(c, x, -78, 0.62); table(c, -x, -78, 0.62); }
-    for (let x = 142; x < R + 90; x += 175) { table(c, x, -30, 1); table(c, -x, -30, 1); }
+    // the tables are painted with the people sitting at them, in crowd.js
+    paintLight(c, v);
+  }
 
+  /* Lamps and vignette: laid over the room, and again over the crowd layer. */
+  function paintLight(c, v) {
+    const { L, R, T } = v, W = R - L;
     for (let x = 118; x < R + 80; x += 190) { lamp(c, x, T); lamp(c, -x, T); }
     // vignette
     const g = c.createRadialGradient(0, -170, 90, 0, -170, Math.max(W, -T * 1.4) * 0.65);
@@ -509,7 +512,7 @@
   }
 
   window.LCArt = {
-    HAND_X, LANE_Y, MOUTH, ITEMS, drawItem, paintRoom, paintCounter, drawSweetSpot,
-    drawGuy, drawRestingArm, drawActiveArm, glow, ell
+    HAND_X, LANE_Y, MOUTH, ITEMS, drawItem, paintRoom, paintLight, paintCounter, drawSweetSpot,
+    drawGuy, drawRestingArm, drawActiveArm, table, glow, ell, rr
   };
 })();

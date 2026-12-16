@@ -1,7 +1,7 @@
 /* Last Call Tap: game loop, input, scoring, screens. */
 (function () {
   'use strict';
-  const Art = window.LCArt, Sound = window.LCAudio, Board = window.LCBoard;
+  const Art = window.LCArt, Sound = window.LCAudio, Board = window.LCBoard, Crowd = window.LCCrowd;
   const { HAND_X, LANE_Y, MOUTH, ITEMS } = Art;
   const $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -37,6 +37,7 @@
     game = { t: 0, lives: LIVES, speed: SPEED_START, score: 0, combo: 0, best: 0, beers: 0, perfects: 0, items: [], gap: 0, made: 0, badRun: 0, cool: 0, deadT: 0, killer: null };
     held = null; parts = []; pops = [];
     guy = { look: 0, mood: 'idle', moodT: 0, sick: 0, skin: null, buzz: 0, slump: 0, t: clock, reach: 0 };
+    Crowd.reset();
   }
 
   /* ---------- canvas ---------- */
@@ -58,6 +59,7 @@
       c.setTransform(view.u, 0, 0, view.u, view.ox, view.oy);
       paint(c, view);
     }
+    Crowd.resize(view, room);
     canvas.width = room.width; canvas.height = room.height;
   }
 
@@ -111,6 +113,9 @@
     const before = multFor(game.combo);
     game.combo++; game.beers++;
     game.best = Math.max(game.best, game.combo);
+    if (game.combo % LIFE_STREAK === 0) Crowd.react('roar');
+    else if (game.combo % COMBO_STEP === 0) Crowd.react('cheer');
+    else if (perfect) Crowd.react('nice');
     const mult = multFor(game.combo);
     const points = (BEER_POINTS + (perfect ? PERFECT_POINTS : 0)) * mult;
     game.score += points;
@@ -153,6 +158,7 @@
     game.combo = 0;
     setMood('angry', 0.6);
     flash = 0.5;
+    Crowd.react('groan');
     Sound.play('miss');
     navigator.vibrate && navigator.vibrate(60);
     hud();
@@ -165,6 +171,7 @@
     mode = 'dying';
     game.deadT = 0;
     setMood('angry', 9);
+    Crowd.react('shock');
     Sound.play('closed');
     $('pauseBtn').classList.add('hidden');
   }
@@ -175,6 +182,7 @@
     guy.skin = ITEMS[type].skin;
     setMood('drink', 0.32);
     flash = 1; shake = calm.matches ? 0 : 1;
+    Crowd.react('shock');
     Sound.play('death');
     navigator.vibrate && navigator.vibrate([60, 40, 120]);
     $('pauseBtn').classList.add('hidden');
@@ -196,6 +204,7 @@
   function update(dt) {
     clock += dt;
     guy.t = clock;
+    Crowd.update(dt);
     game.cool = Math.max(0, game.cool - dt);
     guy.reach = Math.max(0, guy.reach - dt / GRAB_COOLDOWN);
     flash = Math.max(0, flash - dt * 2.5);
@@ -280,6 +289,7 @@
     const c = ctx, s = shake * shake * 9 * view.u;
     const sx = s ? rand(-s, s) : 0, sy = s ? rand(-s, s) : 0;
     c.setTransform(1, 0, 0, 1, 0, 0);
+    Crowd.refresh();
     c.drawImage(room, sx, sy);
     const world = () => c.setTransform(view.u, 0, 0, view.u, view.ox + sx, view.oy + sy);
     world();
