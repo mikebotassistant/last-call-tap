@@ -14,7 +14,12 @@
   const COMBO_STEP = 5, MULT_MAX = 8;
   const GRAB_COOLDOWN = 0.24;                    // seconds lost to grabbing air
   const LIFT = 0.1, SIP = 0.3, DONE = 0.42;      // drink animation keyframes
-  const BAD_ORDER = ['poison', 'sauce', 'water', 'oil'];
+  const LIVES = 3;                               // beers he can miss
+  const LIFE_STREAK = 10;                        // beers in a row that refill a mug
+  // New bad drinks join in this order, one every few seconds.
+  const BAD_ORDER = ['poison', 'sauce', 'water', 'bleach', 'oil', 'pickle', 'syrup', 'milk', 'soap', 'vinegar'];
+  const BAD_START = 3, BAD_EVERY = 4;
+  const OUT_OF_LIVES = { title: 'Out of mugs!', line: 'Three beers slid right past him. He’s taking his business elsewhere.' };
 
   const speedAt = t => Math.min(SPEED_MAX, SPEED_START + 300 * (1 - Math.exp(-t / 55)) + t * 0.5);
   const heatOf = () => (game.speed - SPEED_START) / (SPEED_MAX - SPEED_START);
@@ -29,7 +34,7 @@
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function reset() {
-    game = { t: 0, speed: SPEED_START, score: 0, combo: 0, best: 0, beers: 0, perfects: 0, items: [], gap: 0, made: 0, badRun: 0, cool: 0, deadT: 0, killer: null };
+    game = { t: 0, lives: LIVES, speed: SPEED_START, score: 0, combo: 0, best: 0, beers: 0, perfects: 0, items: [], gap: 0, made: 0, badRun: 0, cool: 0, deadT: 0, killer: null };
     held = null; parts = []; pops = [];
     guy = { look: 0, mood: 'idle', moodT: 0, sick: 0, skin: null, buzz: 0, slump: 0, t: clock, reach: 0 };
   }
@@ -43,7 +48,8 @@
     const w = window.innerWidth, h = window.innerHeight;
     if (!w || !h) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    const u = Math.min(w / 360, h / 620);
+    // Portrait needs extra headroom so the HUD clears the neon sign.
+    const u = Math.min(w / 360, h / (h > w ? 700 : 620));
     Object.assign(view, { u: u * dpr, ox: w * dpr / 2, oy: h * dpr * 0.62 });
     view.L = -w / 2 / u; view.R = w / 2 / u; view.T = -h * 0.62 / u; view.B = h * 0.38 / u;
     for (const [cv, paint] of [[room, Art.paintRoom], [counter, Art.paintCounter]]) {
@@ -63,7 +69,7 @@
     // The fourth glass is always bad so every run introduces the threat early.
     if (n === 3 || (Math.random() < badChance && game.badRun < 3)) {
       game.badRun++;
-      const unlocked = clamp(2 + Math.floor(game.t / 12), 2, BAD_ORDER.length);
+      const unlocked = Math.min(BAD_ORDER.length, BAD_START + Math.floor(game.t / BAD_EVERY));
       type = BAD_ORDER[Math.floor(Math.random() * unlocked)];
     } else {
       game.badRun = 0;
@@ -124,17 +130,43 @@
       pop('×' + mult + ' multiplier', 0, 122, '#ffd45e', 26);
       navigator.vibrate && navigator.vibrate(20);
     }
+    const refill = game.combo % LIFE_STREAK === 0 && game.lives < LIVES;
+    if (refill) game.lives++;
     hud();
+    if (refill) {
+      const mug = $('lives').children[game.lives - 1];
+      mug.classList.remove('refill');
+      void mug.getBoundingClientRect();
+      mug.classList.add('refill');
+      Sound.play('life');
+      pop('+1 life', 0, 162, '#a8f08a', 32, 1.5);
+      $('live').textContent = `Life regained. ${game.lives} left.`;
+    }
   }
 
   function missed(it) {
     if (mode !== 'play') return;
-    if (game.combo > 1) { pop('Combo lost', HAND_X + 45, -22, '#ff9a80', 20); restartAnim('broke'); }
-    else pop('Missed', HAND_X + 45, -22, '#ffcbb8', 17);
+    game.lives--;
+    pop('Missed!', HAND_X + 45, -38, '#ff9a80', 22);
+    pop(game.lives ? game.lives + ' left' : 'None left', HAND_X + 45, -14, '#ffcbb8', 17);
+    if (game.combo > 1) restartAnim('broke');
     game.combo = 0;
     setMood('angry', 0.6);
+    flash = 0.5;
     Sound.play('miss');
+    navigator.vibrate && navigator.vibrate(60);
     hud();
+    if (game.lives <= 0) runOut();
+    else $('live').textContent = `Missed. ${game.lives} left.`;
+  }
+
+  /* Third miss: no poisoning, he has just had enough. killer stays null. */
+  function runOut() {
+    mode = 'dying';
+    game.deadT = 0;
+    setMood('angry', 9);
+    Sound.play('closed');
+    $('pauseBtn').classList.add('hidden');
   }
 
   function die(type) {
@@ -149,7 +181,7 @@
   }
 
   /* ---------- effects ---------- */
-  function pop(text, x, y, color, size) { pops.push({ text, x, y, color, size, t: 0 }); }
+  function pop(text, x, y, color, size, life = 0.9) { pops.push({ text, x, y, color, size, life, t: 0 }); }
   function spray(x, y, n, color, power) {
     for (let i = 0; i < n; i++) {
       const a = rand(-Math.PI, 0);
@@ -169,7 +201,7 @@
     flash = Math.max(0, flash - dt * 2.5);
     shake = Math.max(0, shake - dt * 2.2);
     if (guy.moodT > 0 && (guy.moodT -= dt) <= 0) {
-      guy.mood = held && held.perfect && mode !== 'dying' ? 'happy' : 'idle';
+      guy.mood = held && held.perfect && !game.killer ? 'happy' : 'idle';
       if (guy.mood === 'happy') { guy.moodT = 0.35; held.perfect = false; }
     }
 
@@ -192,8 +224,8 @@
     if (held) {
       const was = held.t;
       held.t += dt;
-      if (mode !== 'dying' && was < SIP && held.t >= SIP) tossMug(held.type);
-      if (mode !== 'dying' && held.t >= DONE) held = null;
+      if (!game.killer && was < SIP && held.t >= SIP) tossMug(held.type);
+      if (!game.killer && held.t >= DONE) held = null;
     }
 
     // he watches the next glass, and sweats if it's a bad one
@@ -203,7 +235,10 @@
     guy.look += (look - guy.look) * Math.min(1, dt * 14);
     if (guy.moodT <= 0 && mode !== 'dying') guy.mood = next && !next.good && HAND_X - next.x < 150 ? 'worried' : 'idle';
 
-    if (mode === 'dying') {
+    if (mode === 'dying' && !game.killer) {
+      game.deadT += dt;
+      if (game.deadT > 1.2) gameOver();
+    } else if (mode === 'dying') {
       game.deadT += dt;
       const d = game.deadT;
       guy.sick = clamp((d - 0.22) / 0.35, 0, 1);
@@ -216,7 +251,7 @@
     for (const p of parts) { p.t += dt; p.vy += 620 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.vr) p.rot += p.vr * dt; }
     parts = parts.filter(p => p.t < p.life);
     for (const p of pops) p.t += dt;
-    pops = pops.filter(p => p.t < 0.9);
+    pops = pops.filter(p => p.t < p.life);
   }
 
   /* ---------- draw ---------- */
@@ -290,7 +325,7 @@
 
     if (held) {
       const p = heldPose();
-      if (held.t < SIP || mode === 'dying') {
+      if (held.t < SIP || game.killer) {
         c.save(); c.translate(p.x, p.y); c.rotate(p.angle);
         Art.drawItem(c, held.type, clock, clamp(1 - (held.t - LIFT) / (SIP - LIFT), 0, 1));
         c.restore();
@@ -305,7 +340,7 @@
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     for (const p of pops) {
       const grow = p.t < 0.1 ? 0.6 + p.t * 4 : 1;
-      c.globalAlpha = clamp((0.9 - p.t) / 0.35, 0, 1);
+      c.globalAlpha = clamp((p.life - p.t) / 0.35, 0, 1);
       c.font = `800 ${p.size * grow}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
       const half = c.measureText(p.text).width / 2 + 8;
       const x = clamp(p.x, view.L + half, view.R - half), y = p.y - ease(Math.min(1, p.t * 1.4)) * 34;
@@ -335,6 +370,11 @@
     $('combo').textContent = game.combo;
     $('mult').textContent = '×' + mult;
     const lit = mult === MULT_MAX ? COMBO_STEP : game.combo % COMBO_STEP;
+    [...$('lives').children].forEach((m, i) => {
+      m.classList.toggle('lost', i >= game.lives);
+      if (i >= game.lives) m.classList.remove('refill');
+    });
+    $('lives').setAttribute('aria-label', `${game.lives} of ${LIVES} lives left`);
     [...$('pips').children].forEach((p, i) => p.classList.toggle('on', i < lit));
   }
   function restartAnim(cls) {
@@ -360,15 +400,14 @@
     if (pending) saveScore();
     reset(); mode = 'play'; hud(); show(null);
     Sound.unlock(); Sound.play('start');
-    pop('Wait for the coaster…', 0, 122, '#fff3d6', 22);
-    pops[0].t = -0.9;
+    pop('Wait for the coaster…', 0, 122, '#fff3d6', 22, 1.8);
   }
   function pause() { if (mode === 'play') { mode = 'paused'; show('pauseScreen'); } }
   function resume() { if (mode === 'paused') { mode = 'play'; show(null); } }
 
   function gameOver() {
     mode = 'over'; overAt = performance.now();
-    const k = ITEMS[game.killer];
+    const k = game.killer ? ITEMS[game.killer] : OUT_OF_LIVES;
     $('overTitle').textContent = k.title;
     $('overLine').textContent = k.line;
     $('finalScore').textContent = game.score.toLocaleString();
@@ -456,12 +495,13 @@
     for (const type of types) {
       const cv = document.createElement('canvas');
       cv.width = 114; cv.height = 186;
-      cv.setAttribute('role', 'img');
-      cv.setAttribute('aria-label', ITEMS[type].label);
       const c = cv.getContext('2d');
       c.setTransform(2.1, 0, 0, 2.1, ITEMS[type].good ? 45 : 57, 180);
       Art.drawItem(c, type, 0.4);
-      $(id).append(cv);
+      const fig = document.createElement('figure'), cap = document.createElement('figcaption');
+      cap.textContent = ITEMS[type].label;
+      fig.append(cv, cap);
+      $(id).append(fig);
     }
   }
   samples('goodSamples', ['lager', 'amber']);

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Last Call Tap</title>
-  <meta name="description" content="A fast tap-timing bar game. Drink the beer, dodge the bad stuff. One life.">
+  <meta name="description" content="A fast tap-timing bar game. Drink the beer, dodge the bad stuff. Three misses and you’re out.">
   <meta name="theme-color" content="#1a0d08">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,6 +19,11 @@
     <div class="hud-score">
       <span class="label">Score</span>
       <strong id="score">0</strong>
+      <div id="lives" role="img" aria-label="3 of 3 lives left">
+        <svg viewBox="0 0 30 30"><path class="handle" d="M20 12h4a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-4"/><rect class="glass" x="4" y="8" width="17" height="20" rx="2.5"/><rect class="beer" x="6" y="10" width="13" height="16" rx="1"/><path class="foam" d="M3 11a4 4 0 0 1 4-6 6 6 0 0 1 10-1 4 4 0 0 1 5 7z"/></svg>
+        <svg viewBox="0 0 30 30"><path class="handle" d="M20 12h4a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-4"/><rect class="glass" x="4" y="8" width="17" height="20" rx="2.5"/><rect class="beer" x="6" y="10" width="13" height="16" rx="1"/><path class="foam" d="M3 11a4 4 0 0 1 4-6 6 6 0 0 1 10-1 4 4 0 0 1 5 7z"/></svg>
+        <svg viewBox="0 0 30 30"><path class="handle" d="M20 12h4a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-4"/><rect class="glass" x="4" y="8" width="17" height="20" rx="2.5"/><rect class="beer" x="6" y="10" width="13" height="16" rx="1"/><path class="foam" d="M3 11a4 4 0 0 1 4-6 6 6 0 0 1 10-1 4 4 0 0 1 5 7z"/></svg>
+      </div>
     </div>
     <div class="hud-mult" id="multBox">
       <strong id="mult">×1</strong>
@@ -46,14 +51,15 @@
           <div class="samples" id="goodSamples"></div>
         </div>
         <div class="guide-col bad">
-          <h2>One sip and it’s over</h2>
+          <h2>Never drink: instant game over</h2>
           <div class="samples" id="badSamples"></div>
         </div>
       </div>
       <ul class="rules">
+        <li>You have <b>3 mugs</b>. Each beer you miss empties one and breaks your combo. Lose all 3 and it’s over.</li>
+        <li><b>10 beers in a row</b> refills a mug, up to 3.</li>
         <li>Dead center on the coaster is <b>Perfect</b>: +50%.</li>
         <li>Every 5 beers in a row raises your multiplier, up to ×8.</li>
-        <li>Let a beer slide by and the combo is gone.</li>
       </ul>
       <button id="startBtn" class="primary" type="button">Open the bar</button>
       <p class="hint">Touch, click or spacebar</p>

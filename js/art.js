@@ -13,7 +13,13 @@
     poison: { rim: [0, -67], label: 'Poison', title: 'Poisoned!', line: 'The skull on the label was a clue.', skin: '#8fbf6a', fx: '#7dff5a' },
     water: { rim: [-17, -46], label: 'Dirty water', title: 'Mop water!', line: 'That came straight out of the bucket.', skin: '#a3a06c', fx: '#8c7b4a' },
     sauce: { rim: [0, -66], label: 'Hot sauce', title: 'Burned out!', line: 'A full bottle of hot sauce, straight down.', skin: '#f0543a', fx: '#ff7a2e' },
-    oil: { rim: [17, -62], label: 'Motor oil', title: 'Engine trouble!', line: '10W-40 is not a craft stout.', skin: '#9a9088', fx: '#3a3540' }
+    oil: { rim: [17, -62], label: 'Motor oil', title: 'Engine trouble!', line: '10W-40 is not a craft stout.', skin: '#9a9088', fx: '#3a3540' },
+    bleach: { rim: [5, -60], label: 'Bleach', title: 'Bleached!', line: 'Whiter teeth, shorter evening.', skin: '#f1efe6', fx: '#ffffff' },
+    vinegar: { rim: [0, -70], label: 'Vinegar', title: 'Sour finish!', line: 'A whole bottle of vinegar. His face may never unpucker.', skin: '#c77fa0', fx: '#a3275f' },
+    pickle: { rim: [-15, -50], label: 'Pickle juice', title: 'In a pickle!', line: 'He drank the brine. Pickles and all.', skin: '#a9c25a', fx: '#b9d34f' },
+    syrup: { rim: [0, -60], label: 'Cough syrup', title: 'Overdosed!', line: 'The dose was one spoon, not one bottle.', skin: '#a98bd0', fx: '#9a4de0' },
+    soap: { rim: [0, -68], label: 'Dish soap', title: 'Washed up!', line: 'He’ll be hiccuping bubbles until Tuesday.', skin: '#8fd0d8', fx: '#bff4ff' },
+    milk: { rim: [-8, -56], label: 'Expired milk', title: 'Curdled!', line: 'Best before: three months ago.', skin: '#c9cf8a', fx: '#f3f0cf' }
   };
 
   function rr(c, x, y, w, h, r) {
@@ -133,6 +139,84 @@
       c.beginPath(); c.moveTo(18, -61); c.quadraticCurveTo(23, -50, 19, -48); c.quadraticCurveTo(15, -50, 18, -61); c.fill();
       c.fillStyle = '#fff'; c.font = '900 15px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText('OIL', 0, -23.5);
+    },
+
+    // white jug, blue cap, warning triangle
+    bleach(c) {
+      c.lineWidth = 6; c.strokeStyle = '#dfe9f2'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(-3, -46); c.lineTo(-18, -43); c.lineTo(-18, -24); c.stroke();
+      c.beginPath(); c.moveTo(-2, -52); c.lineTo(12, -52); c.quadraticCurveTo(21, -44, 21, -32); c.lineTo(21, -4); c.quadraticCurveTo(21, 0, 17, 0);
+      c.lineTo(-17, 0); c.quadraticCurveTo(-21, 0, -21, -4); c.lineTo(-21, -26); c.lineTo(-8, -32); c.closePath();
+      c.fillStyle = lin(c, -21, 0, 21, 0, ['#cfdde9', '#ffffff', '#b9cbdb']); c.fill();
+      c.lineWidth = 1.5; c.strokeStyle = '#7d97b0'; c.stroke();
+      rr(c, -3, -63, 16, 12, 2); c.fillStyle = '#1557d6'; c.fill();
+      c.fillStyle = '#1557d6'; c.fillRect(-21, -26, 42, 21);
+      c.beginPath(); c.moveTo(0, -27); c.lineTo(12, -6); c.lineTo(-12, -6); c.closePath(); c.fillStyle = '#ffe03a'; c.fill();
+      c.fillStyle = '#111'; c.fillRect(-1.4, -20, 2.8, 7.5); c.fillRect(-1.4, -10.8, 2.8, 2.8);
+    },
+
+    // tall thin burgundy bottle, grape label
+    vinegar(c) {
+      rr(c, -4.5, -74, 9, 9, 2); c.fillStyle = '#d9b98a'; c.fill();
+      c.beginPath(); c.moveTo(-4, -67); c.lineTo(4, -67); c.lineTo(4, -50); c.quadraticCurveTo(12, -46, 12, -38); c.lineTo(12, 0); c.lineTo(-12, 0);
+      c.lineTo(-12, -38); c.quadraticCurveTo(-12, -46, -4, -50); c.closePath();
+      c.fillStyle = lin(c, -12, 0, 12, 0, ['#4a0a2c', '#a3275f', '#4a0a2c']); c.fill();
+      c.lineWidth = 1.5; c.strokeStyle = '#e58ab4'; c.stroke();
+      c.fillStyle = '#f7eef2'; c.fillRect(-12, -35, 24, 28);
+      c.fillStyle = '#7a2a9a';
+      for (const [x, y] of [[-5, -25], [0, -25], [5, -25], [-2.5, -20.5], [2.5, -20.5], [0, -16]]) { ell(c, x, y, 2.9, 2.9); c.fill(); }
+      c.strokeStyle = '#3c7d2c'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -28); c.lineTo(2, -33); c.stroke();
+    },
+
+    // squat jar with a checkered lid and whole pickles
+    pickle(c) {
+      rr(c, -22, -42, 44, 42, 8); c.fillStyle = 'rgba(190,215,90,.85)'; c.fill();
+      for (const [x, y, r] of [[-11, -20, 0.12], [1, -18, -0.08], [12, -21, 0.1]]) {
+        ell(c, x, y, 5.6, 16, r); c.fillStyle = '#3f7a22'; c.fill();
+        c.fillStyle = '#8fc04a'; for (let i = 0; i < 4; i++) { ell(c, x + (i % 2 ? 2 : -2), y - 10 + i * 6, 1.2, 1.2); c.fill(); }
+      }
+      c.lineWidth = 2; c.strokeStyle = '#e9f5b4'; rr(c, -22, -42, 44, 42, 8); c.stroke();
+      rr(c, -20, -53, 40, 12, 3); c.fillStyle = '#fff'; c.fill();
+      c.fillStyle = '#1c8a4a'; for (let i = 0; i < 8; i++) c.fillRect(-20 + i * 5, i % 2 ? -53 : -47, 5, 6);
+    },
+
+    // small purple medicine bottle, white cap, red cross
+    syrup(c) {
+      rr(c, -9, -64, 18, 15, 2); c.fillStyle = '#fff'; c.fill();
+      c.strokeStyle = '#b9b2c8'; c.lineWidth = 1.4; for (let x = -6; x <= 6; x += 4) { c.beginPath(); c.moveTo(x, -62); c.lineTo(x, -51); c.stroke(); }
+      c.beginPath(); c.moveTo(-7, -50); c.lineTo(7, -50); c.lineTo(17, -40); c.lineTo(17, 0); c.lineTo(-17, 0); c.lineTo(-17, -40); c.closePath();
+      c.fillStyle = lin(c, -17, 0, 17, 0, ['#4d159a', '#9a4de0', '#4d159a']); c.fill();
+      c.lineWidth = 1.8; c.strokeStyle = '#d9b5ff'; c.stroke();
+      c.fillStyle = '#fff'; c.fillRect(-13, -34, 26, 27);
+      c.fillStyle = '#e0202e'; c.fillRect(-3, -31, 6, 21); c.fillRect(-10, -23.5, 20, 6);
+    },
+
+    // pinched cyan squeeze bottle, loose bubbles
+    soap(c, f, t) {
+      rr(c, -3, -70, 6, 9, 2); c.fillStyle = '#fff'; c.fill();
+      rr(c, -8, -62, 16, 10, 3); c.fillStyle = '#ff5fa8'; c.fill();
+      c.beginPath(); c.moveTo(-9, -52); c.lineTo(9, -52); c.bezierCurveTo(22, -46, 17, -34, 12, -28); c.bezierCurveTo(13, -18, 19, -14, 17, 0);
+      c.lineTo(-17, 0); c.bezierCurveTo(-19, -14, -13, -18, -12, -28); c.bezierCurveTo(-17, -34, -22, -46, -9, -52); c.closePath();
+      c.fillStyle = lin(c, -17, 0, 17, 0, ['#0797b8', '#4fe3f5', '#0797b8']); c.fill();
+      c.lineWidth = 1.6; c.strokeStyle = '#d5fbff'; c.stroke();
+      c.lineWidth = 1.8; c.strokeStyle = '#fff'; c.fillStyle = 'rgba(255,255,255,.4)';
+      for (const [x, y, r] of [[-4, -11, 6], [6, -16, 4.5], [0, -38, 5]]) { ell(c, x, y, r, r); c.fill(); c.stroke(); }
+      c.lineWidth = 1.2;
+      for (let i = 0; i < 3; i++) { const p = (t * 0.6 + i / 3) % 1; ell(c, 12 + Math.sin(t * 4 + i * 2) * 5, -62 - p * 18, 4 - p * 2, 4 - p * 2); c.stroke(); }
+    },
+
+    // red gable-top carton, sad face, green stink
+    milk(c, f, t) {
+      c.beginPath(); c.moveTo(-17, -42); c.lineTo(-10, -56); c.lineTo(10, -56); c.lineTo(17, -42); c.closePath(); c.fillStyle = '#d3222f'; c.fill();
+      c.fillStyle = '#f7a4a4'; c.fillRect(-11, -62, 22, 7);
+      c.fillStyle = '#fdfbf0'; c.fillRect(-17, -42, 34, 42);
+      c.fillStyle = '#d3222f'; c.fillRect(-17, -9, 34, 9); c.fillStyle = 'rgba(60,40,30,.2)'; c.fillRect(11, -42, 6, 42);
+      c.fillStyle = '#d3222f'; c.font = '900 10.5px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('MILK', 0, -35);
+      c.strokeStyle = '#2b2430'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath();
+      for (const x of [-7, 7]) { c.moveTo(x - 2.5, -27); c.lineTo(x + 2.5, -22); c.moveTo(x + 2.5, -27); c.lineTo(x - 2.5, -22); }
+      c.moveTo(-5, -13); c.quadraticCurveTo(0, -19, 5, -13); c.stroke();
+      c.strokeStyle = '#a6d934'; c.lineWidth = 2.4;
+      for (const x of [-11, 0, 11]) { c.beginPath(); for (let k = 0; k <= 6; k++) c.lineTo(x + Math.sin(k * 1.3 + t * 6) * 2.6, -65 - k * 2.4); c.stroke(); }
     }
   };
 

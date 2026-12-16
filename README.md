@@ -1,6 +1,6 @@
 # Last Call Tap
 
-A fast tap-timing bar game. Glasses slide across the counter; tap when a beer reaches the customer's hand and he drinks it. Drink anything else and the night is over.
+A fast tap-timing bar game. Glasses slide across the counter; tap when a beer reaches the customer's hand and he drinks it. Let three beers slide past, or drink anything that isn't beer, and the night is over.
 
 Built through Muse with Claude Code, published via GitHub Pages.
 
@@ -15,10 +15,28 @@ Built through Muse with Claude Code, published via GitHub Pages.
 - **Beer** (a handled mug with white foam) scores 100 points.
 - **Perfect** timing, dead center on the coaster, adds 50 points.
 - **Combo:** every 5 beers in a row raises the multiplier by 1, up to ×8. It applies to the whole drink, including the Perfect bonus.
-- **Missing a beer** resets the combo, but the run continues.
-- **Poison, hot sauce, dirty water or motor oil** ends the run. You have one life.
+- **Lives:** you have 3, shown as beer mugs under the score. Every beer you let slide past empties one mug and resets the combo. Lose all 3 and the run is over.
+- **Winning a life back:** every 10 beers in a row refills one mug, up to the maximum of 3. At full mugs a streak of 10 gives nothing extra.
+- **Bad drinks** end the run instantly, however many mugs you have left.
 - **Grabbing air** costs a quarter of a second before you can grab again.
-- The glasses keep getting faster, closer together and nastier.
+- The glasses keep getting faster and closer together, and new bad drinks keep joining in.
+
+### What not to drink
+
+Only beer comes in a foamy mug. Letting any of these slide past is free.
+
+| Drink | Looks like |
+| --- | --- |
+| Poison | Round green flask with a skull |
+| Hot sauce | Red bottle with a flame |
+| Dirty water | Murky tumbler with a fish skeleton and flies |
+| Bleach | White jug with a blue cap and warning triangle |
+| Motor oil | Steel can marked OIL |
+| Pickle juice | Squat jar of pickles with a checkered lid |
+| Cough syrup | Purple medicine bottle with a red cross |
+| Expired milk | Red and white carton with green stink |
+| Dish soap | Cyan squeeze bottle with a pink cap and bubbles |
+| Vinegar | Tall burgundy bottle with grapes on the label |
 
 The top 10 scores are saved in your browser's `localStorage`, so each device has its own leaderboard.
 
@@ -46,4 +64,4 @@ In the repo, go to **Settings → Pages**, choose **Deploy from a branch**, then
 | `js/leaderboard.js` | Local top 10 |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
-Difficulty and scoring constants are at the top of `js/game.js`.
+Difficulty, lives and scoring constants are at the top of `js/game.js`.

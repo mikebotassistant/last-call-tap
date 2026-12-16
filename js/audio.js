@@ -95,6 +95,8 @@
       tone(75, 0.4, { to: 40, gain: 0.6, delay: 0.75 });
       noise(0.2, { filter: 'lowpass', freq: 300, gain: 0.5, delay: 0.75 });
     },
+    life() { [659, 880, 1109, 1319].forEach((f, i) => tone(f, 0.35, { gain: 0.14, type: 'triangle', delay: 0.15 + i * 0.07 })); },
+    closed() { [392, 330, 262, 196].forEach((f, i) => tone(f, 0.32, { gain: 0.16, type: 'triangle', delay: 0.15 + i * 0.17 })); },
     start() {
       tone(1568, 0.9, { gain: 0.14 });
       tone(3136, 0.6, { gain: 0.05 });
